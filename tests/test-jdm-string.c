@@ -83,7 +83,7 @@ static b8 jdm_string_reverse_ops(void) {
 
 static b8 jdm_string_append_ops(void) {
   test_ctx ctx = get_test_ctx("foo");
-  jdm_string_status_t s = jdm_string_append_c_str(&ctx.str, "bar");
+  jdm_status_t s = jdm_string_append_c_str(&ctx.str, "bar");
   if (6 != jdm_string_get_length(ctx.str))
     return JDM_FALSE;
   if (7 != jdm_string_get_capacity(ctx.str))
@@ -303,15 +303,19 @@ static b8 jdm_string_replace_ops(void) {
   return JDM_TRUE;
 }
 
+static void free_str_elem(u8 *elem) {
+  jdm_string_destroy(*(jdm_string_t **)elem);
+}
+
 static b8 jdm_string_split_join_ops(void) {
   test_ctx ctx = get_test_ctx("000-000-000");
-  jdm_string_status_t s;
+  jdm_status_t s;
   jdm_array_t *split_res = JDM_NULL;
   sz arr_size;
 
   jdm_string_t *split_on = jdm_string_create(ctx.alloc, "-");
   s = jdm_string_split(ctx.str, &split_res, split_on);
-  if (s != JDM_STRING_OK) {
+  if (s != JDM_OK) {
     JDM_LOG_ERROR("String split failed.");
     return JDM_FALSE;
   }
@@ -323,15 +327,14 @@ static b8 jdm_string_split_join_ops(void) {
     return JDM_FALSE;
   }
 
-  jdm_string_t **actual = jdm_alloc(ctx.alloc, sizeof(jdm_string_t *));
+  jdm_string_t *actual = JDM_NULL;
   for (sz i = 0; i < arr_size; i++) {
     jdm_string_t *expected = jdm_string_create(ctx.alloc, "000");
-    jdm_array_get_at(split_res, (u8 **)&actual, i);
-    if (jdm_string_compare(*actual, expected) != 0) {
+    jdm_array_get_at(split_res, (u8 *)&actual, i);
+    if (jdm_string_compare(actual, expected) != 0) {
       JDM_LOG_ERROR("Split element not expected.");
       JDM_LOG_ERROR("Expected: %s", jdm_string_get_c_str(expected));
-      JDM_LOG_ERROR("actual (%p): %s", *actual, jdm_string_get_c_str(*actual));
-      jdm_string_destroy(*actual);
+      JDM_LOG_ERROR("actual (%p): %s", actual, jdm_string_get_c_str(actual));
       return JDM_FALSE;
     }
     jdm_string_destroy(expected);
@@ -341,7 +344,7 @@ static b8 jdm_string_split_join_ops(void) {
   jdm_string_t *joined_str = jdm_string_create_empty(ctx.alloc);
   jdm_string_t *expected = jdm_string_create(ctx.alloc, "000~000~000");
   s = jdm_string_join(&joined_str, split_res, join_with);
-  if (s != JDM_STRING_OK) {
+  if (s != JDM_OK) {
     JDM_LOG_ERROR("String split join.");
     return JDM_FALSE;
   }
@@ -356,14 +359,7 @@ static b8 jdm_string_split_join_ops(void) {
   jdm_string_destroy(join_with);
   jdm_string_destroy(joined_str);
   jdm_string_destroy(expected);
-
-  for (sz i = 0; i < arr_size; i++) {
-    jdm_array_get_at(split_res, (u8 **)&actual, i);
-    jdm_string_destroy(*actual);
-  }
-  jdm_free(ctx.alloc, actual);
-
-  jdm_array_destroy(split_res);
+  jdm_array_destroy_all(split_res, free_str_elem);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
