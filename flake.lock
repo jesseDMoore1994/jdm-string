@@ -48,11 +48,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1797820464,
-        "narHash": "sha256-W6XtC6248YK0+Dx0yp28EE3aea852rM+Z/ciLo1Z7IY=",
+        "lastModified": 1797881163,
+        "narHash": "sha256-AV5aDwOSW6AS4HoYMBf9/JZj3FuWy5fEsr6bbXj2PY0=",
         "owner": "jesseDMoore1994",
         "repo": "jdm-array",
-        "rev": "1054368f4ed5b8b76ff8c71471fe3c4ac1b1f72a",
+        "rev": "231f1116fcbca777c45e970523b02c9b49900654",
         "type": "github"
       },
       "original": {
@@ -102,11 +102,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1797820059,
-        "narHash": "sha256-1Hq7o7jzNbDjX9gcRZASdquk7oI7vimHOkCoFR7wL4g=",
+        "lastModified": 1797823907,
+        "narHash": "sha256-juR31TR9Q5DfLosDAmMmwQr67+ncNM61Os0NrJxHXjo=",
         "owner": "jesseDMoore1994",
         "repo": "jdm-defs",
-        "rev": "049aed10ee067d17f64c031f86e1e1d20c8494d8",
+        "rev": "0a8e1e3142c8da5a96102548c83c4cff1c84a61d",
         "type": "github"
       },
       "original": {

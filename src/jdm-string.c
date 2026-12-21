@@ -69,22 +69,21 @@ void jdm_string_destroy(jdm_string_t *str) {
   jdm_free(alloc, str);
 }
 
-sz jdm_string_get_length(jdm_string_t *str) { return str->length; }
+sz jdm_string_get_length(const jdm_string_t *str) { return str->length; }
 
-sz jdm_string_get_capacity(jdm_string_t *str) { return str->capacity; }
+sz jdm_string_get_capacity(const jdm_string_t *str) { return str->capacity; }
 
 char *jdm_string_get_c_str(jdm_string_t *str) {
   return str->length > 0 ? str->c_str : "";
 }
 
-jdm_status_t jdm_string_copy(const jdm_string_t *str,
-                                    jdm_string_t **out) {
+jdm_status_t jdm_string_copy(const jdm_string_t *str, jdm_string_t **out_str) {
   jdm_alloc_t *alloc = str->alloc;
   jdm_string_t *copy = jdm_string_create(alloc, str->c_str);
   if (copy == JDM_NULL) {
     return JDM_STRING_ERR_ALLOC;
   }
-  *out = copy;
+  *out_str = copy;
   return JDM_OK;
 }
 
@@ -107,17 +106,16 @@ s8 jdm_string_compare(const jdm_string_t *str1, const jdm_string_t *str2) {
   return strcmp(str1->c_str, str2->c_str);
 }
 
-jdm_status_t jdm_string_trim_capacity(jdm_string_t **str, sz *out) {
+jdm_status_t jdm_string_trim_capacity(jdm_string_t **str, sz *out_count) {
   jdm_status_t s;
   jdm_string_t *sobj = *str;
   if (sobj->length < (sobj->capacity - 1)) {
-    return shrink_string(str, out);
+    return shrink_string(str, out_count);
   }
   return JDM_OK;
 }
 
-jdm_status_t jdm_string_append_c_str(jdm_string_t **str,
-                                            const char *append) {
+jdm_status_t jdm_string_append_c_str(jdm_string_t **str, const char *append) {
   sz append_len = strlen(append);
   jdm_status_t s;
   if (((*str)->length + append_len) >= (*str)->capacity &&
@@ -129,13 +127,11 @@ jdm_status_t jdm_string_append_c_str(jdm_string_t **str,
   return JDM_OK;
 }
 
-jdm_status_t jdm_string_append(jdm_string_t **str,
-                                      const jdm_string_t *append) {
+jdm_status_t jdm_string_append(jdm_string_t **str, const jdm_string_t *append) {
   return jdm_string_append_c_str(str, append->c_str);
 }
 
-jdm_status_t jdm_string_prepend_c_str(jdm_string_t **str,
-                                             const char *prepend) {
+jdm_status_t jdm_string_prepend_c_str(jdm_string_t **str, const char *prepend) {
   sz prepend_len = strlen(prepend);
   jdm_status_t s;
   if (((*str)->length + prepend_len) >= (*str)->capacity &&
@@ -149,12 +145,12 @@ jdm_status_t jdm_string_prepend_c_str(jdm_string_t **str,
 }
 
 jdm_status_t jdm_string_prepend(jdm_string_t **str,
-                                       const jdm_string_t *prepend) {
+                                const jdm_string_t *prepend) {
   return jdm_string_prepend_c_str(str, prepend->c_str);
 }
 
-jdm_status_t jdm_string_insert_c_str_at(jdm_string_t **str, sz idx,
-                                               const char *insert) {
+jdm_status_t jdm_string_insert_c_str_at(jdm_string_t **str, const sz idx,
+                                        const char *insert) {
   sz insert_len = strlen(insert);
   jdm_status_t s;
   if (((*str)->length + insert_len) >= (*str)->capacity &&
@@ -175,13 +171,13 @@ jdm_status_t jdm_string_insert_c_str_at(jdm_string_t **str, sz idx,
 }
 
 jdm_status_t jdm_string_insert_at(jdm_string_t **str, sz idx,
-                                         const jdm_string_t *insert) {
+                                  const jdm_string_t *insert) {
   return jdm_string_insert_c_str_at(str, idx, insert->c_str);
 }
 
-jdm_status_t jdm_string_replace_c_str_at(jdm_string_t **str, sz idx,
-                                                sz len_to_replace,
-                                                const char *replace) {
+jdm_status_t jdm_string_replace_c_str_at(jdm_string_t **str, const sz idx,
+                                         const sz len_to_replace,
+                                         const char *replace) {
   jdm_status_t s;
   jdm_string_t *sobj = *str;
 
@@ -231,27 +227,27 @@ jdm_status_t jdm_string_replace_c_str_at(jdm_string_t **str, sz idx,
   return JDM_OK;
 }
 
-jdm_status_t jdm_string_replace_at(jdm_string_t **str, sz idx,
-                                          sz len_to_replace,
-                                          const jdm_string_t *replace) {
+jdm_status_t jdm_string_replace_at(jdm_string_t **str, const sz idx,
+                                   const sz len_to_replace,
+                                   const jdm_string_t *replace) {
   return jdm_string_replace_c_str_at(str, idx, len_to_replace, replace->c_str);
 }
 
-jdm_status_t jdm_string_get_at(const jdm_string_t *str, sz idx,
-                                      char *out) {
+jdm_status_t jdm_string_get_at(const jdm_string_t *str, const sz idx,
+                               char *out_ch) {
   if (idx >= str->length) {
     return JDM_STRING_ERR_INVALID_IDX;
   }
-  *out = str->c_str[idx];
+  *out_ch = str->c_str[idx];
   return JDM_OK;
 }
 
 static jdm_status_t c_str_find_idx_char(const char *c_str, const sz len,
-                                               const char elem, sz *out) {
+                                        const char elem, sz *out_idx) {
   for (sz i = 0; i < len; i++) {
     if (c_str[i] == elem) {
-      if (out) {
-        *out = i;
+      if (out_idx) {
+        *out_idx = i;
       }
       return JDM_OK;
     }
@@ -260,11 +256,11 @@ static jdm_status_t c_str_find_idx_char(const char *c_str, const sz len,
 }
 
 static jdm_status_t c_str_find_idx_c_str(const char *c_str,
-                                                const char *c_substr, sz *out) {
+                                         const char *c_substr, sz *out_idx) {
   const char *tmp;
   if ((tmp = strstr(c_str, c_substr)) != JDM_NULL) {
-    if (out) {
-      *out = (tmp - c_str);
+    if (out_idx) {
+      *out_idx = (tmp - c_str);
     }
     return JDM_OK;
   } else {
@@ -272,18 +268,18 @@ static jdm_status_t c_str_find_idx_c_str(const char *c_str,
   }
 }
 
-jdm_status_t jdm_string_find_idx_char(const jdm_string_t *str,
-                                             const char elem, sz *out) {
-  return c_str_find_idx_char(str->c_str, str->length, elem, out);
+jdm_status_t jdm_string_find_idx_char(const jdm_string_t *str, const char elem,
+                                      sz *out_idx) {
+  return c_str_find_idx_char(str->c_str, str->length, elem, out_idx);
 }
 
 jdm_status_t jdm_string_find_idx_c_str(const jdm_string_t *str,
-                                              const char *c_substr, sz *out) {
+                                       const char *c_substr, sz *out) {
   return c_str_find_idx_c_str(str->c_str, c_substr, out);
 }
 
 jdm_status_t jdm_string_find_idx(const jdm_string_t *str,
-                                        const jdm_string_t *substr, sz *out) {
+                                 const jdm_string_t *substr, sz *out) {
   return c_str_find_idx_c_str(str->c_str, substr->c_str, out);
 }
 
@@ -351,8 +347,8 @@ sz jdm_string_count_occurences(const jdm_string_t *str,
 }
 
 jdm_status_t jdm_string_replace_first_c_str(jdm_string_t **str,
-                                                   const char *c_substr,
-                                                   const char *replace) {
+                                            const char *c_substr,
+                                            const char *replace) {
   sz idx;
   jdm_status_t s;
   s = jdm_string_find_idx_c_str(*str, c_substr, &idx);
@@ -363,20 +359,19 @@ jdm_status_t jdm_string_replace_first_c_str(jdm_string_t **str,
 }
 
 jdm_status_t jdm_string_replace_first(jdm_string_t **str,
-                                             const jdm_string_t *substr,
-                                             const jdm_string_t *replace) {
+                                      const jdm_string_t *substr,
+                                      const jdm_string_t *replace) {
   return jdm_string_replace_first_c_str(str, substr->c_str, replace->c_str);
 }
 
 jdm_status_t jdm_string_replace_all_c_str(jdm_string_t **str,
-                                                 const char *c_substr,
-                                                 const char *replace) {
+                                          const char *c_substr,
+                                          const char *replace) {
   sz idx = 0;
   sz step = 0;
   char *c_str = (*str)->c_str;
   jdm_status_t s;
-  while ((s = c_str_find_idx_c_str(c_str + step, c_substr, &idx)) ==
-         JDM_OK) {
+  while ((s = c_str_find_idx_c_str(c_str + step, c_substr, &idx)) == JDM_OK) {
     jdm_status_t rs =
         jdm_string_replace_c_str_at(str, step + idx, strlen(c_substr), replace);
     if (rs != JDM_OK) {
@@ -388,28 +383,28 @@ jdm_status_t jdm_string_replace_all_c_str(jdm_string_t **str,
   return JDM_OK;
 }
 jdm_status_t jdm_string_replace_all(jdm_string_t **str,
-                                           const jdm_string_t *substr,
-                                           const jdm_string_t *replace) {
+                                    const jdm_string_t *substr,
+                                    const jdm_string_t *replace) {
   return jdm_string_replace_all_c_str(str, substr->c_str, replace->c_str);
 }
 
 jdm_status_t jdm_string_remove_first_c_str(jdm_string_t **str,
-                                                  const char *c_substr) {
+                                           const char *c_substr) {
   return jdm_string_replace_first_c_str(str, c_substr, "");
 }
 
 jdm_status_t jdm_string_remove_first(jdm_string_t **str,
-                                            const jdm_string_t *substr) {
+                                     const jdm_string_t *substr) {
   return jdm_string_replace_first_c_str(str, substr->c_str, "");
 }
 
 jdm_status_t jdm_string_remove_all_c_str(jdm_string_t **str,
-                                                const char *c_substr) {
+                                         const char *c_substr) {
   return jdm_string_replace_all_c_str(str, c_substr, "");
 }
 
 jdm_status_t jdm_string_remove_all(jdm_string_t **str,
-                                          const jdm_string_t *substr) {
+                                   const jdm_string_t *substr) {
   return jdm_string_replace_all_c_str(str, substr->c_str, "");
 }
 
@@ -500,13 +495,13 @@ void jdm_string_to_lower(jdm_string_t *str) {
   }
 }
 
-void jdm_string_trim_left(jdm_string_t *str, sz n) {
+void jdm_string_trim_left(jdm_string_t *str, const sz n) {
   JDM_MOVE_MEMORY(str->c_str, str->c_str + n, (str->length - n));
   JDM_ZERO_MEMORY((str->c_str + str->length - n), n);
   str->length -= n;
 }
 
-void jdm_string_trim_right(jdm_string_t *str, sz n) {
+void jdm_string_trim_right(jdm_string_t *str, const const sz n) {
   JDM_ZERO_MEMORY((str->c_str + str->length - n), n);
   str->length -= n;
 }
@@ -561,8 +556,8 @@ static void free_str_elem(u8 *elem) {
 }
 
 jdm_status_t jdm_string_split_c_str(const jdm_string_t *str,
-                                           jdm_array_t **out,
-                                           const char *split_on) {
+                                    const char *split_on,
+                                    jdm_array_t **out_splits) {
   jdm_alloc_t *alloc = str->alloc;
   jdm_status_t as;
   jdm_status_t s;
@@ -607,18 +602,18 @@ jdm_status_t jdm_string_split_c_str(const jdm_string_t *str,
     return JDM_ARRAY_ERR_ALLOC;
   }
 
-  *out = res;
+  *out_splits = res;
   return JDM_OK;
 }
 
-jdm_status_t jdm_string_split(const jdm_string_t *str, jdm_array_t **out,
-                                     const jdm_string_t *split_on) {
-  return jdm_string_split_c_str(str, out, split_on->c_str);
+jdm_status_t jdm_string_split(const jdm_string_t *str,
+                              const jdm_string_t *split_on,
+                              jdm_array_t **out_splits) {
+  return jdm_string_split_c_str(str, split_on->c_str, out_splits);
 }
 
-jdm_status_t jdm_string_join_c_str(jdm_string_t **str,
-                                          const jdm_array_t *in,
-                                          const char *join_on) {
+jdm_status_t jdm_string_join_c_str(jdm_string_t **str, const jdm_array_t *in,
+                                   const char *join_on) {
   if ((*str)->length > 0) {
     jdm_string_empty(*str);
   }
@@ -626,7 +621,7 @@ jdm_status_t jdm_string_join_c_str(jdm_string_t **str,
   sz in_size = jdm_array_size(in);
   jdm_string_t *s = JDM_NULL;
   for (sz i = 0; i < (in_size - 1); i++) {
-    jdm_array_get_at(in, (u8 *)&s, i);
+    jdm_array_get_at(in, i, (u8 *)&s);
     jdm_string_append(str, s);
     jdm_string_append_c_str(str, join_on);
   }
@@ -635,6 +630,6 @@ jdm_status_t jdm_string_join_c_str(jdm_string_t **str,
 }
 
 jdm_status_t jdm_string_join(jdm_string_t **str, const jdm_array_t *in,
-                                    const jdm_string_t *join_on) {
+                             const jdm_string_t *join_on) {
   return jdm_string_join_c_str(str, in, join_on->c_str);
 }

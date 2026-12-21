@@ -314,7 +314,7 @@ static b8 jdm_string_split_join_ops(void) {
   sz arr_size;
 
   jdm_string_t *split_on = jdm_string_create(ctx.alloc, "-");
-  s = jdm_string_split(ctx.str, &split_res, split_on);
+  s = jdm_string_split(ctx.str, split_on, &split_res);
   if (s != JDM_OK) {
     JDM_LOG_ERROR("String split failed.");
     return JDM_FALSE;
@@ -330,7 +330,7 @@ static b8 jdm_string_split_join_ops(void) {
   jdm_string_t *actual = JDM_NULL;
   for (sz i = 0; i < arr_size; i++) {
     jdm_string_t *expected = jdm_string_create(ctx.alloc, "000");
-    jdm_array_get_at(split_res, (u8 *)&actual, i);
+    jdm_array_get_at(split_res, i, (u8 *)&actual);
     if (jdm_string_compare(actual, expected) != 0) {
       JDM_LOG_ERROR("Split element not expected.");
       JDM_LOG_ERROR("Expected: %s", jdm_string_get_c_str(expected));
