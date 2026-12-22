@@ -364,6 +364,30 @@ static b8 jdm_string_split_join_ops(void) {
   return JDM_TRUE;
 }
 
+static b8 jdm_string_create_destroy_emojis(void) {
+  test_ctx ctx = get_test_ctx("🍉test🍉");
+  if (12 != jdm_string_get_length(ctx.str)) {
+    JDM_LOG_ERROR("Actual Length: %zu", jdm_string_get_length(ctx.str));
+    return JDM_FALSE;
+  }
+  if (13 != jdm_string_get_capacity(ctx.str)) {
+    JDM_LOG_ERROR("Actual capacity: %zu", jdm_string_get_capacity(ctx.str));
+    return JDM_FALSE;
+  }
+  if (strcmp(jdm_string_get_c_str(ctx.str), "🍉test🍉") != 0) {
+    JDM_LOG_ERROR("Actual string: %s", jdm_string_get_c_str(ctx.str));
+    return JDM_FALSE;
+  }
+  char c;
+  jdm_string_get_at(ctx.str, 4, &c);
+  if (c != 't') {
+    JDM_LOG_ERROR("Actual char: %c", c);
+    return JDM_FALSE;
+  }
+  destroy_test_ctx(ctx);
+  return JDM_TRUE;
+}
+
 int main() {
   jdm_log_init();
   if (jdm_string_create_empty_destroy() != JDM_TRUE) {
@@ -424,6 +448,10 @@ int main() {
   }
   if (jdm_string_split_join_ops() != JDM_TRUE) {
     JDM_LOG_ERROR("Failure in jdm_string_split_join_ops()");
+    return 1;
+  }
+  if (jdm_string_create_destroy_emojis() != JDM_TRUE) {
+    JDM_LOG_ERROR("Failure in jdm_string_create_destroy_emojis()");
     return 1;
   }
   jdm_log_cleanup();
